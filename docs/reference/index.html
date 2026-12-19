@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | psi</title>
+  <meta name="description" content="Pure Ruby interface to Linux Pressure Stall Information (PSI).">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">psi</a>
+    <a href="https://github.com/ydah/psi">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Read pressure</a>
+<a class="sub" href="#usage-2">Sample an interval</a>
+<a class="sub" href="#usage-3">Read the current cgroup</a>
+<a href="#triggers">Triggers</a>
+<a class="sub" href="#triggers-1">Wait for a trigger</a>
+<a class="sub" href="#triggers-2">Monitor several triggers</a>
+<a href="#supported-environments">Supported Environments</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/psi#readme">psi README on main</a>. Check the <a href="https://rubygems.org/gems/psi">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="usage-1">Read pressure</h3>
+<pre><code class="language-ruby">require &quot;psi&quot;
+
+reading = PSI.read(:memory)
+reading.some.avg10  # percentage over the last 10 seconds
+reading.full.total  # cumulative stalled microseconds
+
+PSI.resources # =&gt; [:cpu, :memory, :io] plus :irq where available
+PSI.read_all   # =&gt; { cpu: PSI::Reading, ... }
+</code></pre>
+<p><code>some</code> means at least one task was stalled. <code>full</code> means every non-idle task
+was stalled. System-wide CPU pressure normally has only <code>some</code>; IRQ pressure,
+available since Linux 6.1, has only <code>full</code>.</p>
+<h3 id="usage-2">Sample an interval</h3>
+<p>Use cumulative totals when you need an exact interval ratio instead of a
+rolling average:</p>
+<pre><code class="language-ruby">sampler = PSI::Sampler.new(:memory)
+sampler.sample # =&gt; nil
+sleep 5
+sampler.sample # =&gt; #&lt;data PSI::Delta some_ratio=..., full_ratio=..., elapsed=...&gt;
+</code></pre>
+<p><code>PSI::Sampler</code> is intentionally not thread-safe; give each sampling thread its
+own instance.</p>
+<h3 id="usage-3">Read the current cgroup</h3>
+<p>Containers should prefer cgroup values because <code>/proc/pressure</code> can expose the
+host's system-wide pressure:</p>
+<pre><code class="language-ruby">cgroup = PSI.current_cgroup
+PSI.read(:memory, cgroup: cgroup)
+</code></pre>
+<h2 id="triggers">Triggers</h2>
+<h3 id="triggers-1">Wait for a trigger</h3>
+<p>Trigger files must be writable. <code>/proc/pressure/*</code> normally requires root;
+delegated cgroup v2 pressure files can be used without root. On current
+kernels, an unprivileged trigger's window must be a multiple of two seconds;
+privileged triggers retain the full 0.5–10 second range.</p>
+<pre><code class="language-ruby">PSI::Trigger.open(:memory, kind: :some, stall: 0.15, window: 1.0) do |trigger|
+  warn &quot;memory pressure&quot; if trigger.wait(timeout: 10)
+end
+</code></pre>
+<p><code>window</code> must be 0.5–10 seconds and <code>stall</code> cannot exceed it. Start with a
+<code>some</code> trigger around 10–20% of the window for early warning and a higher
+<code>full</code> trigger for load shedding, then tune from measurements on the real
+workload. There is no portable 10–30 second warning threshold: reclaim,
+working-set size, and cgroup limits determine the lead time.</p>
+<h3 id="triggers-2">Monitor several triggers</h3>
+<pre><code class="language-ruby">monitor = PSI::Monitor.new
+monitor.on_error { |error| warn error.full_message }
+monitor.on(:memory, stall: 0.1, window: 1.0) { |event| warn event }
+monitor.on(:io, stall: 0.3, window: 2.0) { |event| warn event }
+monitor.start
+
+# Later, during shutdown:
+monitor.stop
+</code></pre>
+<p>Monitor uses one thread and <code>IO.select</code>'s priority set. Callback exceptions are
+sent to <code>on_error</code> and do not stop monitoring. <code>stop</code> wakes the thread and
+closes every trigger.</p>
+<p>See <a href="https://github.com/ydah/psi/blob/main/examples/load_shedding.rb"><code>examples/load_shedding.rb</code></a> for Rack/Puma-style
+503 shedding, <a href="https://github.com/ydah/psi/blob/main/examples/prometheus_exporter.rb"><code>examples/prometheus_exporter.rb</code></a>
+for a dependency-free metrics endpoint, and
+<a href="https://github.com/ydah/psi/blob/main/benchmark/monitor_idle.rb"><code>benchmark/monitor_idle.rb</code></a> for idle CPU
+measurement.</p>
+<h2 id="supported-environments">Supported Environments</h2>
+<p>Requiring the gem always succeeds. <code>PSI.supported?</code> reports whether the
+system-wide PSI directory exists, and use on an unsupported kernel raises
+<code>PSI::UnsupportedError</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS and Windows</td>
+<td>No Linux procfs PSI interface.</td>
+</tr>
+<tr>
+<td>WSL2 with an old or PSI-disabled kernel</td>
+<td><code>/proc/pressure</code> is absent.</td>
+</tr>
+<tr>
+<td>Docker Desktop and other containers</td>
+<td><code>/proc/pressure</code> may represent the host; trigger writes are commonly denied. Prefer a delegated cgroup.</td>
+</tr>
+<tr>
+<td>GitHub-hosted runners</td>
+<td>Readings usually work, but trigger tests require root and the host kernel cannot be changed.</td>
+</tr>
+<tr>
+<td>Linux before 4.20</td>
+<td>PSI is unavailable. Linux before 5.2 supports readings but not triggers.</td>
+</tr>
+</tbody>
+</table>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/psi">RubyGems</a>
+  <a href="https://github.com/ydah/psi#readme">README</a>
+  <a href="https://github.com/ydah/psi/issues">Issues</a>
+</footer>
+</body>
+</html>

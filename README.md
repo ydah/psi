@@ -1,4 +1,7 @@
-<h1 align="center">PSI</h1>
+<h1 align="center">
+  <a href="https://ydah.github.io/psi/"><img src="docs/gem.svg" width="80" alt=""></a><br>
+  psi
+</h1>
 
 <p align="center">
   <strong>A pure Ruby interface to Linux Pressure Stall Information</strong>
@@ -6,24 +9,12 @@
 
 <p align="center">
   <a href="https://rubygems.org/gems/psi"><img src="https://img.shields.io/gem/v/psi?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
-  <a href="https://rubygems.org/gems/psi"><img src="https://img.shields.io/gem/dt/psi?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
   <a href="psi.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
   <a href="https://github.com/ydah/psi/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/psi/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ydah/psi/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/psi/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
-  <a href="https://github.com/ydah/psi/actions/workflows/zizmor.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/psi/zizmor.yml?style=flat-square&amp;branch=main&amp;label=zizmor" alt="zizmor status"></a>
-  <a href="https://github.com/ydah/psi/issues"><img src="https://img.shields.io/github/issues/ydah/psi?style=flat-square&amp;label=issues" alt="Open issues"></a>
-</p>
-
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#usage">Usage</a> ·
-  <a href="#triggers">Triggers</a> ·
-  <a href="#supported-environments">Supported Environments</a>
+  <a href="https://ydah.github.io/psi/">Website</a> · <a href="https://ydah.github.io/psi/reference/">Reference Guide</a> · <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#usage">Usage</a>
 </p>
 
 ---

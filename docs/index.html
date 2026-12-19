@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measure Linux resource pressure | psi</title>
+  <meta name="description" content="Pure Ruby interface to Linux Pressure Stall Information (PSI).">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">psi</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/psi">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Measure Linux resource pressure</h1>
+    <p>Pure Ruby interface to Linux Pressure Stall Information (PSI).</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.2.0.</p>
+      <pre><code>gem install psi</code></pre>
+      <a href="https://github.com/ydah/psi#installation">Installation on GitHub</a>
+      <a href="https://rubygems.org/gems/psi">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "psi"
+
+reading = PSI.read(:memory)
+reading.some.avg10  # percentage over the last 10 seconds
+reading.full.total  # cumulative stalled microseconds
+
+PSI.resources # =&gt; [:cpu, :memory, :io] plus :irq where available
+PSI.read_all   # =&gt; { cpu: PSI::Reading, ... }</code></pre>
+      <a href="https://github.com/ydah/psi#usage">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/psi">RubyGems</a>
+  <a href="https://github.com/ydah/psi#readme">README</a>
+  <a href="https://github.com/ydah/psi/issues">Issues</a>
+</footer>
+</body>
+</html>
